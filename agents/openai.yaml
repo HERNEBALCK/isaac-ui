@@ -1,0 +1,4 @@
+interface:
+  display_name: "Isaac UI"
+  short_description: "在网页中使用本机忏悔原版素材"
+  default_prompt: "使用 Isaac UI 按原版类别和 ID 接入前端组件。"

@@ -1,0 +1,208 @@
+@font-face {
+  font-family: 'Fusion Pixel';
+  src: url('../assets/fonts/fusion-pixel-10px-monospaced-zh_hans.otf.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fusion Pixel';
+  src: url('../assets/fonts/fusion-pixel-10px-monospaced-latin.otf.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0000-00FF;
+}
+.iu { font-family: 'Fusion Pixel', monospace; max-inline-size: 100%; }
+.iu button { font: inherit; }
+.iu button:focus-visible, .iu input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.iu-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.iu-sprite, .iu-layers, .iu-number { display: inline-block; flex: none; vertical-align: middle; }
+.iu-sprite { image-rendering: pixelated; background-repeat: no-repeat; }
+.iu-layers, .iu-number { position: relative; }
+.iu-layers > .iu-sprite, .iu-number > .iu-sprite, .iu-boss-clip > .iu-sprite {
+  position: absolute;
+}
+.iu-missing { color: #ad3430; overflow-wrap: anywhere; }
+.iu-icon-button, .iu-option {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.iu-icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.iu-difficulty { display: grid; gap: 5px; justify-content: start; }
+.iu-difficulty-row {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  min-height: 36px;
+  gap: 6px;
+  position: relative;
+  color: #372725;
+  cursor: pointer;
+}
+.iu-difficulty-cursor { display: grid; place-items: center; min-height: 24px; }
+.iu-difficulty-cursor > span { visibility: hidden; }
+.iu-difficulty-row input:checked + span > span { visibility: visible; }
+.iu-hearts { display: inline-flex; flex-wrap: wrap; align-items: center; vertical-align: middle; }
+.iu-stats { display: grid; justify-items: start; padding: 0; margin: 0; list-style: none; }
+.iu-stat { display: flex; align-items: center; gap: 5px; }
+.iu-stat .iu-number { align-self: start; }
+.iu-boss-clip { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.iu-map-scroll { overflow: auto; max-inline-size: 100%; }
+.iu-banner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+.iu-banner-title, .iu-banner-subtitle { text-align: center; overflow-wrap: anywhere; line-height: 1.1; }
+.iu-banner-title {
+  position: absolute;
+  inset: 0 8px auto;
+  height: 64px;
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  color: white;
+  font-size: 20px;
+}
+.iu-banner-subtitle { font-size: 14px; }
+.iu-banner-paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #332625;
+  margin-top: -5px;
+}
+.iu-banner-paper > .iu-banner-subtitle { position: absolute; inset-inline: 8px; }
+.iu-options { display: grid; max-inline-size: 100%; overflow: auto; }
+.iu-option {
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: 20px max-content minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+  text-align: left;
+}
+.iu-option-cursor { visibility: hidden; }
+.iu-option:hover .iu-option-cursor, .iu-option:focus .iu-option-cursor { visibility: visible; }
+.iu-option-state { display: grid; justify-items: end; }
+.iu-paper { display: inline-grid; place-items: center; max-inline-size: 100%; overflow: hidden; }
+.iu-paper > * { grid-area: 1 / 1; }
+.iu-paper-content { z-index: 1; padding: 10%; }
+
+.iu-surface { position: relative; isolation: isolate; }
+.iu-surface-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.iu-menu-button, .iu-switch {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 6px 16px;
+  background: transparent;
+  border: 0;
+  color: #372725;
+  cursor: pointer;
+}
+.iu-menu-button:disabled, .iu-switch:disabled { opacity: .5; cursor: default; }
+.iu-menu-button {
+  display: inline-grid;
+  place-items: center;
+  padding: 8px 24px;
+}
+.iu-menu-button-text {
+  position: relative;
+  display: inline-block;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.iu-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.iu-menu-cursor {
+  position: absolute;
+  inset-inline-end: calc(100% + 5px);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  visibility: hidden;
+}
+.iu-menu-button:is(:hover, :focus-visible, [aria-selected="true"]):enabled .iu-menu-cursor {
+  visibility: visible;
+}
+.iu-card {
+  box-sizing: border-box;
+  inline-size: min(100%, 22rem);
+  min-block-size: 104px;
+  padding: clamp(23px, 7vw, 34px) clamp(24px, 8vw, 42px);
+  color: #372725;
+  overflow-wrap: anywhere;
+}
+.iu-card-title { margin: 0 0 8px; font: inherit; font-size: 1.32em; }
+.iu-card-footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; margin-block-start: 10px; }
+.iu-dialog {
+  box-sizing: border-box;
+  inline-size: min(27rem, calc(100% - 24px));
+  max-block-size: calc(100% - 24px);
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: auto;
+}
+.iu-dialog > .iu-card { inline-size: 100%; }
+.iu-dialog::backdrop { background: rgb(17 9 8 / 68%); }
+.iu-tab-list { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.iu-tab-list > .iu-menu-button { padding-inline: 24px 8px; }
+.iu-tab-list > [aria-selected="true"] { color: #922f29; }
+.iu-switch { justify-content: space-between; }
+.iu-switch-state { display: inline-flex; align-items: center; }
+
+.iu-inventory-border {
+  position: relative;
+  min-block-size: 88px;
+  padding: 24px 32px;
+  display: grid;
+  place-items: center;
+  overflow-wrap: anywhere;
+}
+.iu-border-corner { position: absolute; pointer-events: none; }
+.iu-border-tl { inset: 0 auto auto 0; }
+.iu-border-tr { inset: 0 0 auto auto; }
+.iu-border-bl { inset: auto auto 0 0; }
+.iu-border-br { inset: auto 0 0 auto; }
+.iu-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 18px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.iu-palette-item { display: grid; gap: 3px; min-inline-size: 0; }
+.iu-color-swatch { display: block; min-block-size: 44px; }
+.iu-palette-item code { font-size: .82em; }

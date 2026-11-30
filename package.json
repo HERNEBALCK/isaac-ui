@@ -1,0 +1,19 @@
+{
+  "name": "isaac-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-independent local Repentance asset components",
+  "exports": {
+    "./style": "./styles/isaac.css",
+    "./runtime": { "types": "./js/isaac.d.ts", "default": "./js/isaac.js" }
+  },
+  "sideEffects": ["**/*.css"],
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "index": "python scripts/index_assets.py",
+    "check": "python scripts/check.py",
+    "test": "node tests/browser.mjs",
+    "package": "python scripts/package.py"
+  }
+}

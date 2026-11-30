@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="《以撒的结合：忏悔》本机原版素材与前端组件。">
+  <title>Isaac UI</title>
+  <link rel="stylesheet" id="isaac-styles" href="./styles/isaac.css">
+  <link rel="stylesheet" href="./demo/demo.css">
+  <script type="module" src="./demo/demo.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#home">Isaac UI</a>
+      <nav aria-label="主导航">
+        <a href="#collectibles">Get Started</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/HERNEBALCK/isaac-ui">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="home-view" class="home">
+      <div id="home-art" class="home-art" aria-hidden="true"></div>
+      <h1>Isaac UI</h1>
+      <p>《以撒的结合：忏悔》原版素材组件库</p>
+      <div class="actions">
+        <a class="action primary" href="#collectibles">Get Started <span aria-hidden="true">→</span></a>
+        <a class="action" href="#install">Install</a>
+        <a class="action" href="https://github.com/HERNEBALCK/isaac-ui">GitHub</a>
+      </div>
+    </section>
+
+    <div id="catalog-view" class="catalog" hidden>
+      <aside class="sidebar">
+        <button type="button" class="sidebar-toggle" aria-controls="category-nav" aria-expanded="false">组件分类</button>
+        <nav id="category-nav" aria-label="组件分类"></nav>
+      </aside>
+      <article id="category-page" class="category" aria-labelledby="category-title">
+        <h1 id="category-title" tabindex="-1"></h1>
+        <p id="catalog-error" role="status" hidden></p>
+        <div id="category-body"></div>
+        <details id="asset-issues" hidden><summary>缺失素材</summary><ul></ul></details>
+        <section id="integration" class="integration">
+          <div class="section-head">
+            <h2>接入代码</h2>
+            <button class="action" id="copy-example" type="button">复制 HTML</button>
+          </div>
+          <pre><code id="example"></code></pre>
+          <p id="copy-status" role="status"></p>
+          <details id="style-example" hidden>
+            <summary>基础样式 CSS</summary>
+            <div class="section-head">
+              <button class="action" id="copy-style" type="button">复制 CSS</button>
+            </div>
+            <pre><code id="style-code"></code></pre>
+            <p id="style-copy-status" role="status"></p>
+          </details>
+        </section>
+      </article>
+    </div>
+
+    <article id="install-view" class="doc" hidden>
+      <h1 tabindex="-1">Install</h1>
+      <p><a class="action primary" href="https://github.com/HERNEBALCK/isaac-ui/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip">下载源码包</a></p>
+      <p>需要 Node.js、Python，以及本机已解包的《以撒的结合：忏悔》资源。请在组件库目录运行。</p>
+      <pre><code>python -m pip install -r scripts/requirements.txt
+$env:ISAAC_GAME_DIR = 'D:\Steam\steamapps\common\The Binding of Isaac Rebirth'
+npm start</code></pre>
+      <p>打开 <a href="/">本机预览</a>，在 <a href="#collectibles">Get Started</a> 里选分类并复制 HTML 示例。</p>
+      <h2>AI Skill</h2>
+      <p>把源码目录或 <a href="./SKILL.md">SKILL.md</a> 和关联文件一起交给 AI，即可按原版 ID 接入组件。</p>
+      <p><a href="./README.md">项目说明</a> · <a href="./references/components.md">组件参数</a></p>
+    </article>
+
+    <noscript>打开 JavaScript 后浏览组件目录。</noscript>
+  </main>
+
+  <footer class="footer">
+    <p>非官方粉丝项目，用于非商业学习与本机展示。代码采用 <a href="./LICENSE">MIT</a> 许可，Fusion Pixel 字体采用 <a href="./assets/fonts/FusionPixel-OFL.txt">SIL OFL 1.1</a>。</p>
+    <p>《The Binding of Isaac: Repentance》© Nicalis, Inc. / Edmund McMillen。游戏图像与商标归各自权利方所有。<a href="./ATTRIBUTION.md">素材来源与署名</a></p>
+  </footer>
+</body>
+</html>
