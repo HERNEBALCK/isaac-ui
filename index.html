@@ -22,6 +22,11 @@
   </header>
 
   <main id="main">
+    <section id="online-assets" class="online-assets" aria-label="在线预览素材" hidden>
+      <p id="online-assets-status" role="status">可以浏览组件示例和代码。原版贴图由浏览器读取本机游戏目录。</p>
+      <button id="choose-game-folder" class="action" type="button" disabled>加载本机素材</button>
+      <input id="game-folder" type="file" webkitdirectory multiple hidden>
+    </section>
     <section id="home-view" class="home">
       <div id="home-art" class="home-art" aria-hidden="true"></div>
       <h1>Isaac UI</h1>

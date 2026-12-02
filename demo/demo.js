@@ -1,6 +1,8 @@
 import { isaacNumber, isaacPaletteCSS, loadIsaacCatalog, mountIsaac } from '../js/isaac.js';
 
 const PAGE_SIZE = 48;
+const hosted = location.hostname.endsWith('.github.io');
+const textCatalogs = new Set(['collectibles', 'trinkets', 'portraits', 'map-icons', 'pickups']);
 const select = selector => document.querySelector(selector);
 const el = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -79,7 +81,49 @@ nav.append(commonNav, originalNav);
 let catalog;
 let error;
 let homeReady = false;
-const loading = loadIsaacCatalog().then(result => { catalog = result; }, problem => { error = problem; });
+let loadedFiles = 0;
+const managedUrls = [];
+const folderInput = select('#game-folder');
+const folderButton = select('#choose-game-folder');
+const assetStatus = select('#online-assets-status');
+const loading = (hosted ? fetch('./preview/catalog.json').then(response => {
+  if (!response.ok) throw new Error('在线组件索引暂时无法读取。');
+  return response.json();
+}) : loadIsaacCatalog()).then(result => {
+  catalog = result;
+  if (hosted) folderButton.disabled = false;
+}, problem => { error = problem; });
+
+if (hosted) {
+  select('#online-assets').hidden = false;
+  document.body.classList.add('without-game-art');
+  folderButton.addEventListener('click', () => folderInput.click());
+  folderInput.addEventListener('change', () => {
+    if (!folderInput.files.length) return;
+    const local = new Map(Array.from(folderInput.files, file =>
+      [file.webkitRelativePath.slice(file.webkitRelativePath.indexOf('/') + 1).toLowerCase(), file]));
+    folderInput.value = '';
+    const indexed = Object.entries(catalog.files);
+    const matched = indexed.filter(([path]) => local.has(path.toLowerCase()));
+    if (!matched.length) {
+      assetStatus.textContent = '没找到已解包的素材。请选择包含 resources 等目录的《忏悔》游戏安装目录。';
+      return;
+    }
+    for (const url of managedUrls) URL.revokeObjectURL(url);
+    managedUrls.length = 0;
+    for (const [, entry] of indexed) entry.url = null;
+    for (const [path, entry] of matched) {
+      entry.url = URL.createObjectURL(local.get(path.toLowerCase()));
+      managedUrls.push(entry.url);
+    }
+    loadedFiles = matched.length;
+    document.body.classList.remove('without-game-art');
+    assetStatus.textContent = `已从本机读取 ${loadedFiles} / ${indexed.length} 个原版图像文件。`;
+    select('#home-art').replaceChildren();
+    homeReady = false;
+    route();
+  });
+}
 
 function mount(type, props) {
   const element = el('div');
@@ -343,7 +387,7 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   if (!category) {
-    if (!homeReady && catalog && id === 'home') {
+    if (!homeReady && catalog && id === 'home' && (!hosted || loadedFiles)) {
       select('#home-art').append(mount('portraits', { id: 0, scale: 2 }));
       homeReady = true;
     }
@@ -364,7 +408,12 @@ function route() {
   const activeExample = id === 'tabs' ? paperTabs : category;
   showExample(activeExample.id, activeExample.props);
   showStyles(activeExample);
-  if (catalog) renderCategory(category, activeExample);
+  if (!catalog) return;
+  if (!hosted || loadedFiles || category.styles || textCatalogs.has(category.id)) {
+    renderCategory(category, activeExample);
+  } else {
+    stage().append(el('p', '加载本机素材后查看此组件的原版效果。'));
+  }
 }
 
 toggle.addEventListener('click', () => {

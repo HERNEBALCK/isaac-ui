@@ -129,6 +129,19 @@ pre {
 .stage [data-mount] { min-width: 0; max-width: 100%; }
 .stage :is([data-mount="card"], [data-mount="tabs"]) { width: min(100%, 22rem); }
 .stage [data-mount="colors"] { width: min(100%, 46rem); }
+.online-assets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+.without-game-art .tile { grid-template-rows: auto; min-height: 64px; }
+.without-game-art .tile > [data-mount] { display: none; }
+.without-game-art .iu-inventory-border { border: 1px solid var(--ink); }
 .stage .number-row { display: flex; align-items: center; gap: 1px; }
 .stage .number-row .iu-number { transform: translateY(-4px); }
 .stage.options-stage { justify-content: start; }

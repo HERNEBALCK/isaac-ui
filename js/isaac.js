@@ -4,8 +4,8 @@ let nextWidget = 0;
 
 function filesOf(catalog) {
   if (!prepared.has(catalog)) {
-    prepared.set(catalog, Object.fromEntries(Object.entries(catalog.files).map(
-      ([path, file]) => [file.id, { ...file, path }],
+    prepared.set(catalog, Object.fromEntries(Object.values(catalog.files).map(
+      file => [file.id, file],
     )));
   }
   return prepared.get(catalog);
@@ -50,7 +50,7 @@ export function isaacSprite(catalog, frame, { scale = 2, label } = {}) {
   const [x, y, w, h] = frame.rect;
   const [sw, sh] = file.size;
   const sprite = box(el('span', 'iu-sprite'), w * scale, h * scale);
-  sprite.style.backgroundImage = 'url(' + JSON.stringify(file.url) + ')';
+  if (file.url) sprite.style.backgroundImage = 'url(' + JSON.stringify(file.url) + ')';
   sprite.style.backgroundSize = (sw * scale) + 'px ' + (sh * scale) + 'px';
   sprite.style.backgroundPosition = (-x * scale) + 'px ' + (-y * scale) + 'px';
   sprite.setAttribute('aria-hidden', label ? 'false' : 'true');
@@ -345,6 +345,7 @@ function paperArt(catalog, frame) {
   const [x, y, w, h] = frame.rect;
   const [sw, sh] = filesOf(catalog)[frame.file].size;
   sprite.classList.add('iu-surface-art');
+  if (!filesOf(catalog)[frame.file].url) sprite.classList.add('iu-surface-preview');
   sprite.style.removeProperty('width');
   sprite.style.removeProperty('height');
   sprite.style.backgroundSize = `${sw / w * 100}% ${sh / h * 100}%`;
@@ -386,8 +387,11 @@ function paperPanel(catalog, { title, content, footer }, art = catalog.paper.see
 function modal(element, catalog, props, scale) {
   const host = el('div', 'iu-dialog-host');
   const dialog = el('dialog', 'iu-dialog');
-  const artwork = new Image();
-  artwork.src = filesOf(catalog)[catalog.popup.file].url;
+  const url = filesOf(catalog)[catalog.popup.file].url;
+  if (url) {
+    const artwork = new Image();
+    artwork.src = url;
+  }
   const title = props.title || '提示';
   const id = 'iu-dialog-title-' + ++nextWidget;
   const actions = document.createDocumentFragment();
@@ -477,10 +481,15 @@ function toggleSwitch(element, catalog, props, scale) {
   let checked = Boolean(props.checked);
   function render() {
     const frame = checked ? on : off;
+    button.setAttribute('aria-checked', String(checked));
+    if (!filesOf(catalog)[frame.file].url) {
+      indicator.textContent = checked ? '开' : '关';
+      indicator.setAttribute('aria-hidden', 'true');
+      return;
+    }
     const sprite = isaacSprite(catalog, frame, { scale });
     sprite.style.transform = 'rotate(' + frame.transform[2] + 'deg)';
     indicator.replaceChildren(sprite);
-    button.setAttribute('aria-checked', String(checked));
   }
   button.append(el('span', null, props.label), indicator);
   render();

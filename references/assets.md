@@ -11,3 +11,5 @@
 - 粗体中文原版难度和选项标签来自本地贴图。照片、截图和原版 PNG 不随源码包发布。
 - 通用按钮复用 ui_streak.anm2 的纸条和 difficultywidget.anm2 的箭头。卡片和标签页共享 pausescreen.anm2 的空白种子纸片，弹窗使用 genericpopup.anm2 的 Confirmation 层原帧。开关复用 optionsmenu.anm2 的 Filter 两个状态帧。
 - 边框使用 ui_inventory.anm2 的 Front 帧，把原图四角定位到内容边缘。配色取各对应帧中最常见的非纯黑不透明像素，保留原始 RGB 和来源路径。
+
+GitHub Pages 使用 preview/catalog.json 作为静态索引。它只记录名称、编号、原图路径、尺寸和帧坐标等元数据。访客选择游戏目录后，匹配的原图由浏览器通过临时文件 URL 读取。更新预览索引时，可用 `python -B scripts/index_assets.py | Set-Content -Encoding ascii preview/catalog.json` 重新生成。

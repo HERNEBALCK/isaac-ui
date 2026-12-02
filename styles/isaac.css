@@ -116,6 +116,8 @@
   z-index: -1;
   pointer-events: none;
 }
+.iu-surface-preview { background-color: #d7c8b1; }
+.iu-dialog .iu-surface-preview { background-color: #e9dadf; }
 .iu-menu-button, .iu-switch {
   min-block-size: 44px;
   max-inline-size: 100%;

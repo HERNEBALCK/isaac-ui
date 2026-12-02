@@ -4,7 +4,11 @@ A framework-free web UI kit for The Binding of Isaac: Repentance.
 
 《以撒的结合：忏悔》网页组件库。包含道具图鉴、HUD、菜单及可复用的网页组件。预览页提供可复制的 HTML 和 CSS，原版素材从本机游戏读取。
 
-## 快速开始
+## 在线预览
+
+[打开 GitHub Pages 预览](https://hernebalck.github.io/isaac-ui/)。可直接浏览组件示例和代码。要看原版贴图，点「加载本机素材」并选择已解包的游戏安装目录，文件由浏览器在本机读取。
+
+## 本机运行
 
 需要 Node.js、Python 3.10+ 和已解包的《忏悔》游戏资源。可使用 Steam 游戏目录下的 ResourceExtractor 解包。
 
@@ -16,7 +20,7 @@ $env:ISAAC_GAME_DIR = 'D:\Steam\steamapps\common\The Binding of Isaac Rebirth'
 npm start
 ```
 
-打开 [本机预览](http://127.0.0.1:4173/)，在 Get Started 选组件并复制示例。若系统的 Python 命令是 python3，可将 ISAAC_PYTHON 设为 python3。
+在浏览器打开终端显示的本机地址。若 4173 无法启动，可先运行 `$env:PORT = '5173'` 再执行 `npm start`。若系统的 Python 命令是 python3，可将 ISAAC_PYTHON 设为 python3。
 
 ## 接入与许可
 
