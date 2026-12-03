@@ -1,4 +1,4 @@
-import { isaacNumber, isaacPaletteCSS, loadIsaacCatalog, mountIsaac } from '../js/isaac.js';
+import { isaacNumber, isaacPaletteCSS, isaacSelect, loadIsaacCatalog, mountIsaac } from '../js/isaac.js';
 
 const PAGE_SIZE = 48;
 const hosted = location.hostname.endsWith('.github.io');
@@ -353,7 +353,7 @@ function renderCategory(category, activeExample) {
         mountIsaac(host, catalog, type, { marks });
         showExample(type, { marks });
       });
-      controls.append(mark, state);
+      controls.append(isaacSelect(catalog, mark), isaacSelect(catalog, state));
       body.append(controls);
       break;
     }

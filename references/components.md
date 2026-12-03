@@ -55,6 +55,7 @@
 | 颜色 | colors | `{}` |
 
 - 按钮默认使用原版纸条。传入 variant: 'plain' 使用菜单文字样式。按钮和开关均支持 disabled。
+- 用 `isaacSelect(catalog, select)` 包裹已有的 `<select>`，复用按钮的原版纸条。可以继续用 `select.value` 和 `change` 事件读取所选项。支持 `appearance: base-select` 的浏览器也会为展开列表应用纸色和像素字体。
 - 卡片、对话框和标签页的 content 接受纯文字或 DOM 节点。卡片的 footer 同样接受 DOM 节点，可放按钮。字体使用组件库的 Fusion Pixel。
 - 对话框自带触发按钮，可用 triggerLabel、cancelLabel、confirmLabel 自定义文字。确认返回 confirm，取消或 Esc 返回 cancel。关闭后焦点返回触发按钮。
 - 标签页以 value 指定初始项，支持方向键、Home、End。标签页与开关通过 onChange 或 isaac-change 传递更新后的值。

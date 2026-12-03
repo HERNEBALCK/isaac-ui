@@ -293,10 +293,11 @@ function options(element, catalog, props, scale) {
     const cursor = el('span', 'iu-option-cursor');
     cursor.append(isaacSprite(catalog, option.cursor, { scale }));
     const indicator = el('span', 'iu-option-state');
+    indicator.setAttribute('aria-hidden', 'true');
     const render = () => {
       const value = values[option.id];
       const frame = option.states[value];
-      indicator.replaceChildren(...(frame ? [isaacSprite(catalog, frame, { scale })] : []));
+      indicator.replaceChildren(...(frame ? [layers(catalog, [frame], scale, '')] : []));
       row.setAttribute('aria-label', limit > 1 ? option.name + ' ' + value : option.name);
     };
     values[option.id] = Math.min(Math.max(0, Math.trunc(Number(values[option.id]) || 0)), Math.max(0, limit - 1));
@@ -351,6 +352,13 @@ function paperArt(catalog, frame) {
   sprite.style.backgroundSize = `${sw / w * 100}% ${sh / h * 100}%`;
   sprite.style.backgroundPosition = `${sw === w ? 0 : x / (sw - w) * 100}% ${sh === h ? 0 : y / (sh - h) * 100}%`;
   return sprite;
+}
+
+export function isaacSelect(catalog, select) {
+  const wrapper = el('span', 'iu iu-select iu-surface');
+  select.classList.add('iu-select-control');
+  wrapper.append(paperArt(catalog, catalog.banners.button), select);
+  return wrapper;
 }
 
 function menuButton(catalog, props, scale) {

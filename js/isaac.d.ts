@@ -74,4 +74,5 @@ export function loadIsaacCatalog(url?: string): Promise<IsaacCatalog>;
 export function isaacSprite(catalog: IsaacCatalog, frame: Frame | null, options?: Scale & { label?: string }): HTMLSpanElement;
 export function isaacNumber(catalog: IsaacCatalog, value: string | number, scale?: number): HTMLSpanElement;
 export function isaacPaletteCSS(catalog: IsaacCatalog): string;
+export function isaacSelect(catalog: IsaacCatalog, select: HTMLSelectElement): HTMLSpanElement;
 export function mountIsaac<K extends keyof Props>(element: HTMLElement, catalog: IsaacCatalog, type: K, props: Props[K] & Scale): HTMLElement;

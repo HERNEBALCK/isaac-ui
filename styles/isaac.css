@@ -10,6 +10,7 @@
   unicode-range: U+0000-00FF;
 }
 .iu { font-family: 'Fusion Pixel', monospace; max-inline-size: 100%; }
+.iu, .iu-scrollbars { scrollbar-color: #312628 #d7c8b1; }
 .iu button { font: inherit; }
 .iu button:focus-visible, .iu input:focus-visible + span {
   outline: 2px solid currentColor;
@@ -118,6 +119,35 @@
 }
 .iu-surface-preview { background-color: #d7c8b1; }
 .iu-dialog .iu-surface-preview { background-color: #e9dadf; }
+.iu-select { display: inline-grid; min-inline-size: 0; }
+.iu-select-control {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 6px 16px;
+  border: 0;
+  background: transparent;
+  color: #312628;
+  font: inherit;
+  cursor: pointer;
+}
+.iu-select-control:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@supports (appearance: base-select) {
+  .iu-select-control, .iu-select-control::picker(select) { appearance: base-select; }
+  .iu-select-control { gap: 10px; align-items: center; }
+  .iu-select-control::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid #312628;
+    background: #f2e8dc;
+    color: #312628;
+    font: inherit;
+    scrollbar-color: inherit;
+    scrollbar-width: thin;
+    box-shadow: 3px 3px 0 rgb(49 38 40 / 25%);
+  }
+  .iu-select-control option { padding: 6px 10px; }
+  .iu-select-control option:is(:hover, :focus-visible, :checked) { background: #d7c8b1; }
+}
 .iu-menu-button, .iu-switch {
   min-block-size: 44px;
   max-inline-size: 100%;
@@ -133,6 +163,8 @@
   place-items: center;
   padding: 8px 24px;
 }
+/* The visible paper sits above the center of the sprite's drop shadow. */
+.iu-select-control, .iu-menu-button:has(> .iu-surface-art) { padding-block: 2px 12px; }
 .iu-menu-button-text {
   position: relative;
   display: inline-block;

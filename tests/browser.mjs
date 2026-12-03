@@ -90,15 +90,14 @@ try {
   assert.equal(cssClipboard, await page.locator('#style-code').innerText());
   const confirmButton = page.getByRole('button', { name: '确认', exact: true });
   assert.ok(await page.getByRole('button', { name: '暂不可用' }).isDisabled());
-  const paperCenter = await confirmButton.evaluate(button => {
-    const art = button.querySelector('.iu-surface-art').getBoundingClientRect();
-    const text = button.querySelector('.iu-menu-button-text').getBoundingClientRect();
-    return [
-      (text.left - art.left) - (art.right - text.right),
-      (text.top - art.top) - (art.bottom - text.bottom),
-    ];
-  });
-  assert.ok(paperCenter.every(delta => Math.abs(delta) < 1), 'Button text is centered on the paper');
+  for (const button of [confirmButton, page.getByRole('button', { name: '暂不可用' })]) {
+    const [horizontal, vertical] = await button.evaluate(element => {
+      const art = element.querySelector('.iu-surface-art').getBoundingClientRect();
+      const text = element.querySelector('.iu-menu-button-text').getBoundingClientRect();
+      return [text.left + text.width / 2 - art.left - art.width / 2, text.top + text.height / 2 - art.top - art.height * .39];
+    });
+    assert.ok(Math.abs(horizontal) < 1 && Math.abs(vertical) < 1, 'Button text is centered over the visible paper');
+  }
   await confirmButton.evaluate(button => button.addEventListener('click', () => { window.activatedButton = true; }));
   await confirmButton.focus();
   await page.keyboard.press('Space');
@@ -180,12 +179,45 @@ try {
   assert.ok(await page.getByRole('img', { name: '1.36', exact: true }).count());
   assert.ok(await page.getByRole('img', { name: '5.25', exact: true }).count());
   await go('#completion');
-  await page.getByLabel('通关目标').selectOption('Heart');
-  await page.getByLabel('通关状态').selectOption('none');
+  const scrollbar = 'rgb(49, 38, 40) rgb(215, 200, 177)';
+  assert.equal(await page.locator('#category-nav').evaluate(nav => getComputedStyle(nav).scrollbarColor), scrollbar);
+  const markSelect = page.getByRole('combobox', { name: '通关目标' });
+  const stateSelect = page.getByRole('combobox', { name: '通关状态' });
+  assert.equal(await page.locator('select').count(), 2);
+  for (const select of [markSelect, stateSelect]) {
+    const paper = await select.locator('..').locator('.iu-surface-art').evaluate(art => art.style.backgroundImage);
+    assert.match(paper, new RegExp('/game/' + catalog.banners.button.file + '\\.png'));
+    const offset = await select.evaluate(element => {
+      const style = getComputedStyle(element);
+      return (parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd)) / 2;
+    });
+    assert.equal(offset, -5);
+    if (await select.evaluate(() => CSS.supports('appearance: base-select'))) {
+      await select.click();
+      assert.ok(await select.evaluate(element => element.matches(':open')));
+      const picker = await select.evaluate(element => {
+        const style = getComputedStyle(element, '::picker(select)');
+        return { appearance: style.appearance, color: style.backgroundColor, scrollbar: style.scrollbarColor };
+      });
+      assert.deepEqual(picker, { appearance: 'base-select', color: 'rgb(242, 232, 220)', scrollbar });
+      await page.keyboard.press('Escape');
+      assert.ok(await select.evaluate(element => !element.matches(':open') && document.activeElement === element));
+    }
+  }
+  await markSelect.selectOption('Heart');
+  await stateSelect.selectOption('none');
   assert.equal(await page.locator('.iu-layers > .iu-sprite').count(), 3);
-  await page.getByLabel('通关状态').selectOption('hard');
+  await stateSelect.selectOption('hard');
   assert.equal(await page.locator('.iu-layers > .iu-sprite').count(), 4);
   await go('#options');
+  const filterOption = page.getByRole('button', { name: '滤镜 1', exact: true });
+  const isRotated = option => option.locator('.iu-option-state .iu-sprite').evaluate(sprite => {
+    const matrix = new DOMMatrix(getComputedStyle(sprite).transform);
+    return matrix.b === 1 && matrix.c === -1;
+  });
+  assert.ok(await isRotated(filterOption));
+  await filterOption.click();
+  assert.ok(await isRotated(page.getByRole('button', { name: '滤镜 0', exact: true })));
   await page.getByRole('button', { name: '音乐 6', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await page.getByRole('button', { name: '音乐 7', exact: true }).count());
