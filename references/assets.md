@@ -14,3 +14,5 @@
 - 边框使用 ui_inventory.anm2 的 Front 帧，把原图四角定位到内容边缘。配色取各对应帧中最常见的非纯黑不透明像素，保留原始 RGB 和来源路径。
 
 GitHub Pages 使用 preview/catalog.json 作为静态索引。它只记录名称、编号、原图路径、尺寸和帧坐标等元数据。访客选择游戏目录后，匹配的原图由浏览器通过临时文件 URL 读取。更新预览索引时，可用 `python -B scripts/index_assets.py | Set-Content -Encoding ascii preview/catalog.json` 重新生成。
+
+随站发布的图像在 `files` 对应条目里填写 `url`。例如索引中的 `./art/item.png` 会从 `preview/art/item.png` 加载。按原有文件 ID、尺寸和帧坐标渲染。发布挑战字体时，索引还需要 `challengeFont` 的字形和间距数据，以及字体图集条目的 `url`。可以组合使用公开图像与访客选择的本机素材。

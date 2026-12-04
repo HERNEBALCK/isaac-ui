@@ -80,6 +80,7 @@ appendLinks(commonNav, common);
 nav.append(commonNav, originalNav);
 
 let catalog;
+let hostedCatalog;
 let error;
 let homeReady = false;
 let loadedFiles = 0;
@@ -90,14 +91,39 @@ const challengeFontPath = 'resources/font/teammeatfont12.fnt';
 const challengeAtlasPath = 'resources/font/teammeatfont12_0.png';
 const folderInput = select('#game-folder');
 const folderButton = select('#choose-game-folder');
+const onlineAssets = select('#online-assets');
 const assetStatus = select('#online-assets-status');
-const loading = (hosted ? fetch('./preview/catalog.json').then(response => {
+const loading = (hosted ? fetch('./preview/catalog.json').then(async response => {
   if (!response.ok) throw new Error('在线组件索引暂时无法读取。');
-  return response.json();
+  const index = await response.json();
+  for (const file of Object.values(index.files)) {
+    if (file.url) file.url = new URL(file.url, response.url).href;
+  }
+  return index;
 }) : loadIsaacCatalog()).then(result => {
-  catalog = result;
-  if (hosted) folderButton.disabled = false;
+  if (hosted) {
+    hostedCatalog = result;
+    useHostedAssets(result, 0);
+    folderButton.disabled = false;
+  } else {
+    catalog = result;
+  }
 }, problem => { error = problem; });
+
+function useHostedAssets(index, localCount) {
+  catalog = index;
+  const files = Object.values(index.files);
+  loadedFiles = files.filter(file => file.url).length;
+  document.body.classList.toggle('without-game-art', loadedFiles === 0);
+
+  const fontFile = index.challengeFont?.chars.A?.frame?.file;
+  onlineAssets.hidden = loadedFiles === files.length && files.some(file => file.id === fontFile && file.url);
+  if (localCount) {
+    assetStatus.textContent = `已从本机读取 ${localCount} 个原版图像，可用 ${loadedFiles} / ${files.length} 个图像文件。`;
+  } else if (loadedFiles) {
+    assetStatus.textContent = `已加载 ${loadedFiles} / ${files.length} 个公开图像文件。可继续加载本机素材。`;
+  }
+}
 
 function readChallengeFont(buffer, file) {
   const data = new DataView(buffer);
@@ -138,7 +164,7 @@ function readChallengeFont(buffer, file) {
 }
 
 if (hosted) {
-  select('#online-assets').hidden = false;
+  onlineAssets.hidden = false;
   document.body.classList.add('without-game-art');
   folderButton.addEventListener('click', () => folderInput.click());
   folderInput.addEventListener('change', async () => {
@@ -147,11 +173,11 @@ if (hosted) {
     const local = new Map(Array.from(folderInput.files, file =>
       [file.webkitRelativePath.slice(file.webkitRelativePath.indexOf('/') + 1).toLowerCase(), file]));
     folderInput.value = '';
-    const indexed = Object.entries(catalog.files).filter(([path]) => path !== challengeAtlasPath);
-    const matched = indexed.filter(([path]) => local.has(path.toLowerCase()));
+    const indexed = Object.entries(hostedCatalog.files);
+    const matched = indexed.filter(([path]) => path !== challengeAtlasPath && local.has(path.toLowerCase()));
     const fontFile = local.get(challengeFontPath);
     const atlasFile = local.get(challengeAtlasPath);
-    const fontId = Math.max(...indexed.map(([, entry]) => entry.id)) + 1;
+    const fontId = hostedCatalog.files[challengeAtlasPath]?.id ?? Math.max(...indexed.map(([, entry]) => entry.id)) + 1;
     const challengeFont = fontFile && atlasFile
       ? await fontFile.arrayBuffer().then(bytes => readChallengeFont(bytes, fontId), () => null)
       : null;
@@ -162,7 +188,7 @@ if (hosted) {
     }
     for (const url of managedUrls) URL.revokeObjectURL(url);
     managedUrls.length = 0;
-    const files = Object.fromEntries(indexed.map(([path, entry]) => [path, { ...entry, url: null }]));
+    const files = Object.fromEntries(indexed.map(([path, entry]) => [path, { ...entry }]));
     for (const [path] of matched) {
       files[path].url = URL.createObjectURL(local.get(path.toLowerCase()));
       managedUrls.push(files[path].url);
@@ -172,10 +198,7 @@ if (hosted) {
       files[challengeAtlasPath] = { id: fontId, size: challengeFont.size, url };
       managedUrls.push(url);
     }
-    catalog = { ...catalog, files, challengeFont };
-    loadedFiles = managedUrls.length;
-    document.body.classList.remove('without-game-art');
-    assetStatus.textContent = `已从本机读取 ${loadedFiles} / ${Object.keys(files).length} 个原版图像文件。`;
+    useHostedAssets({ ...hostedCatalog, files, challengeFont: challengeFont ?? hostedCatalog.challengeFont }, managedUrls.length);
     select('#home-art').replaceChildren();
     homeReady = false;
     route();
