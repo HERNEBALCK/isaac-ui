@@ -46,6 +46,7 @@ const common = [
   { id: 'card', title: '纸片', props: { title: '本层记录', content: '已探索 4 个房间。', footer: '地下室 I' }, styles: ['.iu-card', '.iu-surface'] },
   { id: 'border', title: '边框', props: { content: '道具栏', scale: 3 }, styles: ['.iu-inventory-border', '.iu-border-'] },
   { id: 'dialog', title: '弹窗', props: { title: '重新开始？', content: '当前进度将丢失。' }, styles: ['.iu-dialog', '.iu-card', '.iu-menu', '.iu-surface'] },
+  { id: 'font', title: '字体', props: { text: 'Dark Conception', scale: 3 }, styles: ['.iu-font-'] },
   { id: 'colors', title: '颜色', props: {}, styles: ['.iu-palette', '.iu-color-swatch'] },
 ];
 const paperTabs = { id: 'tabs', props: { label: '本局记录', items: [
@@ -82,7 +83,11 @@ let catalog;
 let error;
 let homeReady = false;
 let loadedFiles = 0;
+let folderSelection = 0;
+let fontText;
 const managedUrls = [];
+const challengeFontPath = 'resources/font/teammeatfont12.fnt';
+const challengeAtlasPath = 'resources/font/teammeatfont12_0.png';
 const folderInput = select('#game-folder');
 const folderButton = select('#choose-game-folder');
 const assetStatus = select('#online-assets-status');
@@ -94,31 +99,83 @@ const loading = (hosted ? fetch('./preview/catalog.json').then(response => {
   if (hosted) folderButton.disabled = false;
 }, problem => { error = problem; });
 
+function readChallengeFont(buffer, file) {
+  const data = new DataView(buffer);
+  if (data.byteLength < 4 || data.getUint32(0) !== 0x424d4603) return null;
+  const blocks = new Map();
+  for (let start = 4; start < data.byteLength;) {
+    if (start + 5 > data.byteLength) return null;
+    const length = data.getUint32(start + 1, true);
+    if (start + 5 + length > data.byteLength) return null;
+    blocks.set(data.getUint8(start), new DataView(buffer, start + 5, length));
+    start += 5 + length;
+  }
+  const common = blocks.get(2);
+  const pages = blocks.get(3);
+  const glyphs = blocks.get(4);
+  if (!common || common.byteLength < 15 || common.getUint16(8, true) !== 1 || !pages ||
+      !glyphs || glyphs.byteLength % 20 !== 0) return null;
+  const name = new TextDecoder().decode(pages).replace(/\0$/, '').toLowerCase();
+  if (name !== 'teammeatfont12_0.png') return null;
+  const height = common.getUint16(0, true);
+  const size = [common.getUint16(4, true), common.getUint16(6, true)];
+  if (!height || !size[0] || !size[1]) return null;
+
+  const chars = {};
+  for (let i = 0; i < glyphs.byteLength; i += 20) {
+    const code = glyphs.getUint32(i, true);
+    if (code < 32 || code > 126) continue;
+    const [x, y, w, h] = [4, 6, 8, 10].map(offset => glyphs.getUint16(i + offset, true));
+    const advance = glyphs.getInt16(i + 16, true);
+    if (glyphs.getUint8(i + 18) !== 0 || x + w > size[0] || y + h > size[1] || advance <= 0) return null;
+    chars[String.fromCharCode(code)] = {
+      frame: w && h ? { file, rect: [x, y, w, h], offset: [0, 0], source: challengeFontPath } : null,
+      offset: [glyphs.getInt16(i + 12, true), glyphs.getInt16(i + 14, true)],
+      advance,
+    };
+  }
+  return Object.keys(chars).length === 95 ? { height, chars, size } : null;
+}
+
 if (hosted) {
   select('#online-assets').hidden = false;
   document.body.classList.add('without-game-art');
   folderButton.addEventListener('click', () => folderInput.click());
-  folderInput.addEventListener('change', () => {
+  folderInput.addEventListener('change', async () => {
     if (!folderInput.files.length) return;
+    const selection = ++folderSelection;
     const local = new Map(Array.from(folderInput.files, file =>
       [file.webkitRelativePath.slice(file.webkitRelativePath.indexOf('/') + 1).toLowerCase(), file]));
     folderInput.value = '';
-    const indexed = Object.entries(catalog.files);
+    const indexed = Object.entries(catalog.files).filter(([path]) => path !== challengeAtlasPath);
     const matched = indexed.filter(([path]) => local.has(path.toLowerCase()));
-    if (!matched.length) {
+    const fontFile = local.get(challengeFontPath);
+    const atlasFile = local.get(challengeAtlasPath);
+    const fontId = Math.max(...indexed.map(([, entry]) => entry.id)) + 1;
+    const challengeFont = fontFile && atlasFile
+      ? await fontFile.arrayBuffer().then(bytes => readChallengeFont(bytes, fontId), () => null)
+      : null;
+    if (selection !== folderSelection) return;
+    if (!matched.length && !challengeFont) {
       assetStatus.textContent = '没找到已解包的素材。请选择包含 resources 等目录的《忏悔》游戏安装目录。';
       return;
     }
     for (const url of managedUrls) URL.revokeObjectURL(url);
     managedUrls.length = 0;
-    for (const [, entry] of indexed) entry.url = null;
-    for (const [path, entry] of matched) {
-      entry.url = URL.createObjectURL(local.get(path.toLowerCase()));
-      managedUrls.push(entry.url);
+    const files = Object.fromEntries(indexed.map(([path, entry]) => [path, { ...entry, url: null }]));
+    for (const [path] of matched) {
+      files[path].url = URL.createObjectURL(local.get(path.toLowerCase()));
+      managedUrls.push(files[path].url);
     }
-    loadedFiles = matched.length;
+    if (challengeFont) {
+      const url = URL.createObjectURL(atlasFile);
+      files[challengeAtlasPath] = { id: fontId, size: challengeFont.size, url };
+      managedUrls.push(url);
+    }
+    catalog = { ...catalog, files, challengeFont };
+    loadedFiles = managedUrls.length;
     document.body.classList.remove('without-game-art');
-    assetStatus.textContent = `已从本机读取 ${loadedFiles} / ${indexed.length} 个原版图像文件。`;
+    assetStatus.textContent = `已从本机读取 ${loadedFiles} / ${Object.keys(files).length} 个原版图像文件。`;
     select('#home-art').replaceChildren();
     homeReady = false;
     route();
@@ -132,7 +189,7 @@ function mount(type, props) {
 }
 
 function showExample(type, props) {
-  const options = JSON.stringify(props, null, 2);
+  const options = JSON.stringify(props, null, 2).replaceAll('<', '\\u003c');
   example.textContent = [
     '<!doctype html>',
     '<meta charset="utf-8">',
@@ -361,6 +418,33 @@ function renderCategory(category, activeExample) {
       const preview = stage();
       preview.classList.add('options-stage');
       preview.append(mount(type, { values: props.values, scale: 1 }));
+      break;
+    }
+    case 'font': {
+      const preview = stage();
+      const sample = { ...props, text: fontText ?? props.text };
+      const host = mount(type, sample);
+      preview.append(host);
+      showExample(type, sample);
+
+      const input = el('input');
+      input.type = 'text';
+      input.value = sample.text;
+      input.setAttribute('aria-label', '试写英文');
+      const controls = el('div', null, 'search-bar');
+      controls.append(input, el('span', 'Team Meat Font 12'));
+      body.append(controls);
+
+      if (!host.querySelector('[role="img"]')) {
+        body.append(el('p', !hosted || loadedFiles
+          ? '未能读取原版字体。请确认游戏资源已完整解包。' : '加载本机素材后查看原版字体。'));
+      }
+      input.addEventListener('input', () => {
+        fontText = input.value;
+        const value = { ...props, text: fontText };
+        mountIsaac(host, catalog, type, value);
+        showExample(type, value);
+      });
       break;
     }
     default:

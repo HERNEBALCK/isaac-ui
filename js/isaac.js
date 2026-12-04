@@ -110,23 +110,49 @@ function layers(catalog, parts, scale, label) {
   return stage;
 }
 
-export function isaacNumber(catalog, value, scale = 2) {
-  scale = pixelScale(scale);
-  const number = el('span', 'iu-number');
-  const text = String(value);
-  if ([...text].some(char => !catalog.numbers.chars[char])) {
-    number.textContent = text;
-    return number;
+function maskSprite(sprite) {
+  sprite.style.maskImage = sprite.style.backgroundImage;
+  sprite.style.maskSize = sprite.style.backgroundSize;
+  sprite.style.maskPosition = sprite.style.backgroundPosition;
+  sprite.style.maskRepeat = 'no-repeat';
+  sprite.style.backgroundImage = 'none';
+}
+
+function bitmapText(catalog, font, text, scale, className, tint = false) {
+  const node = el('span', className);
+  if (!font || !text || [...text].some(char => !font.chars[char])) {
+    node.textContent = text;
+    return node;
   }
-  number.setAttribute('role', 'img');
-  number.setAttribute('aria-label', text);
-  let x = 0;
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', text);
+  let x = tint ? Math.max(0, -font.chars[text[0]].offset[0]) : 0;
+  let inkRight = 0;
   for (const char of text) {
-    const glyph = catalog.numbers.chars[char];
-    piece(number, catalog, glyph.frame, scale, x + glyph.offset[0], glyph.offset[1]);
+    const glyph = font.chars[char];
+    if (!tint || char !== ' ') {
+      const left = x + glyph.offset[0];
+      const sprite = piece(node, catalog, glyph.frame, scale, left, glyph.offset[1]);
+      if (tint && sprite) {
+        maskSprite(sprite);
+        inkRight = Math.max(inkRight, left + glyph.frame.rect[2]);
+      }
+    }
     x += glyph.advance;
   }
-  return box(number, x * scale, catalog.numbers.height * scale);
+  return box(node, Math.max(x, inkRight) * scale, font.height * scale);
+}
+
+export function isaacNumber(catalog, value, scale = 2) {
+  return bitmapText(catalog, catalog.numbers, String(value), pixelScale(scale), 'iu-number');
+}
+
+function challengeText(catalog, props, scale) {
+  const font = catalog.challengeFont;
+  const atlas = filesOf(catalog)[font?.chars.A?.frame?.file];
+  const line = el('span', 'iu-font-line');
+  line.append(bitmapText(catalog, atlas?.url ? font : null, props.text ?? '', scale, 'iu-font-glyphs', true));
+  return line;
 }
 
 function pick(rows, id) {
@@ -214,11 +240,7 @@ function boss(catalog, props, scale) {
   piece(stage, catalog, track, scale, 0, 0);
   const visible = el('span', 'iu-boss-clip');
   const mask = piece(visible, catalog, catalog.boss.fill, scale, 20, 11);
-  mask.style.maskImage = mask.style.backgroundImage;
-  mask.style.maskSize = mask.style.backgroundSize;
-  mask.style.maskPosition = mask.style.backgroundPosition;
-  mask.style.maskRepeat = 'no-repeat';
-  mask.style.backgroundImage = 'none';
+  maskSprite(mask);
   mask.style.backgroundColor = props.color || '#bd2328';
   visible.style.width = (20 + Math.round(catalog.boss.fill.rect[2] * ratio)) * scale + 'px';
   if (ratio > 0) stage.append(visible);
@@ -575,6 +597,7 @@ export function mountIsaac(element, catalog, type, props = {}) {
     tabs: () => tabGroup(element, catalog, props, scale),
     switch: () => toggleSwitch(element, catalog, props, scale),
     border: () => inventoryBorder(catalog, props, scale),
+    font: () => challengeText(catalog, props, scale),
     colors: () => palette(catalog),
   };
   element.classList.add('iu');

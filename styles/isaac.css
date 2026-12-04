@@ -31,6 +31,9 @@
 .iu-layers > .iu-sprite, .iu-number > .iu-sprite, .iu-boss-clip > .iu-sprite {
   position: absolute;
 }
+.iu-font-line { display: block; overflow: auto; }
+.iu-font-glyphs { position: relative; display: inline-block; vertical-align: middle; white-space: pre; }
+.iu-font-glyphs > .iu-sprite { position: absolute; background-color: currentColor; }
 .iu-missing { color: #ad3430; overflow-wrap: anywhere; }
 .iu-icon-button, .iu-option {
   border: 0;

@@ -7,6 +7,7 @@ export type Frame = {
   transform?: [number, number, number, number];
 };
 export type Entry = { id: string | number; name: string; english?: string; frame?: Frame | null; parts?: Frame[] | null; frames?: Frame[]; type?: string };
+type BitmapFont = { height: number; chars: Record<string, { frame: Frame | null; advance: number; offset: [number, number] }> };
 export type IsaacCatalog = {
   version: 1;
   files: Record<string, { id: number; size: [number, number]; url: string }>;
@@ -20,6 +21,8 @@ export type IsaacCatalog = {
   mapIcons: Entry[];
   options: Entry[];
   stats: Entry[];
+  numbers: BitmapFont;
+  challengeFont?: BitmapFont | null;
   completion: { papers: Frame[]; marks: { id: string; normal: Frame; hard: Frame }[] };
   paper: { paper: Frame; note: Frame; seed: Frame };
   popup: Frame;
@@ -68,6 +71,7 @@ type Props = {
   tabs: { label?: string; items: { id: ID; label: string; content: Content }[]; value?: ID; onChange?: (id: ID) => void };
   switch: { label: string; checked?: boolean; disabled?: boolean; onChange?: (checked: boolean) => void };
   border: { content?: Content };
+  font: { text: string };
   colors: Record<never, never>;
 };
 export function loadIsaacCatalog(url?: string): Promise<IsaacCatalog>;

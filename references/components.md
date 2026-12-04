@@ -52,6 +52,7 @@
 | 弹窗 | dialog | `{ title: '重新开始？', content: '当前进度将丢失。', onClose: result => console.log(result) }` |
 | 开关 | switch | `{ label: '显示地图', checked: true, onChange: value => console.log(value) }` |
 | 边框 | border | `{ content: '道具栏', scale: 3 }` |
+| 字体 | font | `{ text: 'Dark Conception', scale: 3 }` |
 | 颜色 | colors | `{}` |
 
 - 按钮默认使用原版纸条。传入 variant: 'plain' 使用菜单文字样式。按钮和开关均支持 disabled。
@@ -60,4 +61,5 @@
 - 对话框自带触发按钮，可用 triggerLabel、cancelLabel、confirmLabel 自定义文字。确认返回 confirm，取消或 Esc 返回 cancel。关闭后焦点返回触发按钮。
 - 标签页以 value 指定初始项，支持方向键、Home、End。标签页与开关通过 onChange 或 isaac-change 传递更新后的值。
 - 边框适配内容尺寸。content 接受纯文字或 DOM 节点，scale 控制原版四角的整数倍率。
+- 字体用自定义挑战菜单的 Team Meat Font 12 绘制单行英文，支持 ASCII 字母、数字、空格和标点，颜色继承 CSS `color`。图集不可用或文字包含其他字符时，整行以普通文本显示。
 - catalog.palette 包含原图取样值与来源。isaacPaletteCSS(catalog) 返回可放进样式表的 CSS 变量，颜色页的「基础样式 CSS」也可直接复制。

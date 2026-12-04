@@ -83,6 +83,12 @@ assert {mark["id"] for mark in catalog["completion"]["marks"]} == {
 }
 assert all(len(catalog["map"][key]) == 12 for key in ("visited", "unvisited", "current"))
 assert all(char in catalog["numbers"]["chars"] for char in "0123456789.%+-")
+font = catalog["challengeFont"]
+assert set(font["chars"]) == {chr(code) for code in range(32, 127)}
+assert font["chars"][" "]["advance"] > 0
+font_frame = font["chars"]["A"]["frame"]
+assert {glyph["frame"]["file"] for glyph in font["chars"].values() if glyph["frame"]} == {font_frame["file"]}
+assert files[font_frame["file"]][0].casefold() == "resources/font/teammeatfont12_0.png"
 assert catalog["popup"]["file"] != catalog["paper"]["seed"]["file"]
 assert catalog["border"]["rect"] == [0, 0, 16, 16]
 assert ids(catalog["palette"]) == {"ink", "paper-pink", "paper-tan", "heart-red", "soul-blue", "coin-gold"}
@@ -92,7 +98,7 @@ test_url = os.environ.get("ISAAC_TEST_URL")
 if test_url:
     for frame in [catalog["collectibles"][0]["frame"], *button_index.values(),
                   catalog["portraits"]["tainted"][0]["frame"], catalog["difficulty"][0]["frame"],
-                  catalog["popup"], catalog["border"]]:
+                  catalog["popup"], catalog["border"], font_frame]:
         frame_id = frame["file"]
         original = (game.game / files[frame_id][0]).read_bytes()
         with urlopen(f"{test_url}/game/{frame_id}.png", timeout=10) as response:

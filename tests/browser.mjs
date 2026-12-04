@@ -25,9 +25,9 @@ try {
     github + '/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip');
   await page.locator('#install-view a[href="#collectibles"]').click();
   await page.locator('.tile').first().waitFor();
-  assert.equal(await page.locator('#category-nav a').count(), 21);
+  assert.equal(await page.locator('#category-nav a').count(), 22);
   assert.deepEqual(await page.locator('#category-nav .nav-group:first-child > a').allTextContents(),
-    ['按钮', '开关', '纸片', '边框', '弹窗', '颜色']);
+    ['按钮', '开关', '纸片', '边框', '弹窗', '字体', '颜色']);
   assert.deepEqual(await page.locator('#category-nav .nav-group > h2').allTextContents(), ['通用', '原版组件']);
   for (const [hash, name] of [['banners', '横幅'], ['paper', '背景'], ['difficulty', '难度']]) {
     assert.equal(await page.locator(`#category-nav a[href="#${hash}"]`).innerText(), name);
@@ -144,6 +144,20 @@ try {
 
   await go('#border');
   assert.equal(await page.locator('.iu-inventory-border .iu-border-corner').count(), 4);
+  await go('#font');
+  const fontInput = page.getByRole('textbox', { name: '试写英文' });
+  await fontInput.fill('A Z9!');
+  const fontGlyphs = page.getByRole('img', { name: 'A Z9!', exact: true });
+  assert.equal(await fontGlyphs.locator('.iu-sprite').count(), 4);
+  const fontAtlas = await fontGlyphs.locator('.iu-sprite').first().evaluate(sprite => sprite.style.maskImage);
+  assert.ok(fontAtlas.includes('/game/' + catalog.challengeFont.chars.A.frame.file + '.png'));
+  assert.match(await page.locator('#example').innerText(), /"text": "A Z9!"/);
+  await fontInput.fill('</script>');
+  assert.ok((await page.locator('#example').innerText()).includes('\\u003c/script>'));
+  await fontInput.fill('中文');
+  assert.equal(await page.locator('.iu-font-glyphs').innerText(), '中文');
+  assert.equal(await page.locator('.iu-font-glyphs .iu-sprite').count(), 0);
+  await fontInput.fill('Dark Conception');
   await go('#colors');
   assert.equal(await page.locator('.iu-color-swatch').count(), catalog.palette.length);
   await page.locator('#style-example > summary').click();
@@ -254,6 +268,10 @@ try {
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), hash + ' overflows');
   }
+  await go('#font');
+  await fontInput.fill('Black and White, Gluttony, and Dark Conception');
+  assert.ok(await page.locator('.iu-font-line').evaluate(line => line.scrollWidth > line.clientWidth));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('.sidebar-toggle').click();
   await page.locator('#category-nav a[href="#paper"]').click();
   await page.waitForURL('**/#paper');
@@ -265,7 +283,7 @@ try {
   assert.ok(await modal.evaluate(element => element.getBoundingClientRect().width <= innerWidth));
   await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
-  console.log('21 previews, 22 HTML examples, shared paper variants, border, palette, keyboard input, desktop and 320px passed.');
+  console.log('22 previews and 23 HTML examples passed, including the challenge font, fallback text, and 320px layout.');
 } finally {
   await browser.close();
 }

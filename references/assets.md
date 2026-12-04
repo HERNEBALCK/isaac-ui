@@ -9,6 +9,7 @@
 - catalog.missing 会报告不能定位的目录条目。整个必需资源表缺失时，预览会显示该表或图集的位置和 Install 入口。
 - 卡牌和符文图标使用 ui_cardspills.anm2 的 CardFronts 动画按 ID 取原帧。空白槽位按 pocketitems.xml 的 pickup 字段复用对应的原版掉落图，条目标记为 shared。胶囊效果与颜色在游戏中分开，预览按颜色子类型展示，口袋项复用对应实体指向的原版资源。
 - 粗体中文原版难度和选项标签来自本地贴图。照片、截图和原版 PNG 不随源码包发布。
+- `catalog.challengeFont` 记录自定义挑战菜单的 Team Meat Font 12。索引读取本机的 `font/teammeatfont12.fnt`，字形从该文件引用的 `TeamMeatFont12_0.png` 取帧。在线预览在目录选择后直接解析本机的这两个文件。
 - 通用按钮复用 ui_streak.anm2 的纸条和 difficultywidget.anm2 的箭头。卡片和标签页共享 pausescreen.anm2 的空白种子纸片，弹窗使用 genericpopup.anm2 的 Confirmation 层原帧。开关复用 optionsmenu.anm2 的 Filter 两个状态帧。
 - 边框使用 ui_inventory.anm2 的 Front 帧，把原图四角定位到内容边缘。配色取各对应帧中最常见的非纯黑不透明像素，保留原始 RGB 和来源路径。
 

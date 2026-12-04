@@ -253,8 +253,7 @@ def index_drops(game, names):
     return {"entities": entities, "pockets": index_pockets(game, names, entities)}
 
 
-def bitmap_font(game):
-    relative = "font/luaminioutlined.fnt"
+def bitmap_font(game, relative, characters):
     file = game.find(relative)
     data = file.read_bytes()
     if not data.startswith(b"BMF\x03"):
@@ -270,7 +269,7 @@ def bitmap_font(game):
     chars = {}
     for code, x, y, w, h, dx, dy, advance, page, _ in struct.iter_unpack("<IHHHHhhhBB", blocks[4]):
         char = chr(code)
-        if char in "0123456789.+%-xX×:/ ":
+        if char in characters:
             chars[char] = {
                 "frame": game.crop("font/" + pages[page], (x, y, w, h), source=relative) if w and h else None,
                 "advance": advance, "offset": [dx, dy],
@@ -358,7 +357,7 @@ def index_core(game):
                                 ("range", "射程", 1), ("shotSpeed", "弹速", 3), ("luck", "幸运", 5),
                                 ("devil", "恶魔房概率", 6), ("angel", "天使房概率", 7))
         ] + [{"id": "planetarium", "name": "星象房概率", "frame": icons.frame("IconPlanetarium", 0)}],
-        "numbers": bitmap_font(game),
+        "numbers": bitmap_font(game, "font/luaminioutlined.fnt", "0123456789.+%-xX×:/ "),
         "boss": {
             "track": game.crop(boss, (0, 32, 150, 32)), "fill": game.crop(boss, (20, 11, 110, 8)),
             "skull": game.crop(boss, (0, 32, 21, 32)),
@@ -404,6 +403,9 @@ def build(game):
         "pickups": index_drops(game, names["PocketItems"]),
         **index_core(game),
     }
+    result["challengeFont"] = game.attempt("font:Team Meat Font 12", lambda: bitmap_font(
+        game, "font/teammeatfont12.fnt", {chr(code) for code in range(32, 127)},
+    ))
     return {"version": 1, **result, "files": game.files, "missing": game.missing, "clipped": game.clipped}
 
 
