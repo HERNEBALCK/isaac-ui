@@ -1,6 +1,6 @@
 # 素材来源与署名
 
-Isaac UI 是非官方粉丝项目，用于非商业学习与本机展示。项目与游戏制作及发行团队没有隶属、合作或背书关系。
+Isaac UI 是非官方粉丝项目，仅供学习交流。游戏原版贴图、角色图像和字体均为版权素材，请勿用于商业用途。项目与游戏制作及发行团队没有隶属、合作或背书关系。
 
 - 《The Binding of Isaac: Repentance》© 2020 Nicalis, Inc. / Edmund McMillen。原版图像、角色、字形与商标等权利归各自权利方所有。开发资料见 [Nicalis 游戏页](https://www.nicalis.com/games/thebindingofisaacrepentance) 和 [Steam 商店页](https://store.steampowered.com/app/1426300/The_Binding_of_Isaac_Repentance/)。
 - 图像及原版动画定义来自使用者本机已解包的游戏。源码包仅提供访问原文件的代码和定位工具。原版资产仍遵循权利方条款，署名和非商业用途说明本身不授予资产使用或再分发许可。
