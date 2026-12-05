@@ -12,7 +12,7 @@ A framework-free web UI kit for The Binding of Isaac: Repentance.
 
 1. **准备好解包目录。** 已有素材 ZIP 时，先解压到文件夹。使用 Steam 游戏资源时，退出游戏，在《忏悔》安装目录运行 `tools/ResourceExtractor/ResourceExtractor.exe`，等解包完成。
 2. **选择包含 `resources` 的那一级。** 打开[在线预览](https://hernebalck.github.io/isaac-ui/)，点击页顶的「加载本机素材」。选择解压出的 `isaac-ui-preview-assets` 文件夹，或选择已经解包的游戏安装根目录。
-3. **确认导入结果。** 页顶显示已读取的图像数量后，打开「道具」「人物／堕化人物」或「字体」查看效果。素材由浏览器在本机读取。
+3. **确认导入结果。** 页顶显示已读取的图像数量后，打开「道具」「人物／堕化人物」或「字体」查看效果。导入的素材保存在当前浏览器，刷新后自动恢复。需要移除时，点击「清除已保存素材」。
 
 **UI 源码包**用于本机运行和开发组件库。**素材包**用于给预览页导入贴图与字形。
 

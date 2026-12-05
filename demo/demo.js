@@ -86,13 +86,18 @@ let homeReady = false;
 let loadedFiles = 0;
 let folderSelection = 0;
 let fontText;
+let assetDatabase;
 const managedUrls = [];
 const challengeFontPath = 'resources/font/teammeatfont12.fnt';
 const challengeAtlasPath = 'resources/font/teammeatfont12_0.png';
 const folderInput = select('#game-folder');
 const folderButton = select('#choose-game-folder');
+const clearAssetsButton = el('button', '清除已保存素材', 'action');
+clearAssetsButton.type = 'button';
+clearAssetsButton.hidden = true;
 const onlineAssets = select('#online-assets');
 const assetStatus = select('#online-assets-status');
+const emptyAssetStatus = assetStatus.textContent;
 const loading = (hosted ? fetch('./preview/catalog.json').then(async response => {
   if (!response.ok) throw new Error('在线组件索引暂时无法读取。');
   const index = await response.json();
@@ -100,10 +105,19 @@ const loading = (hosted ? fetch('./preview/catalog.json').then(async response =>
     if (file.url) file.url = new URL(file.url, response.url).href;
   }
   return index;
-}) : loadIsaacCatalog()).then(result => {
+}) : loadIsaacCatalog()).then(async result => {
   if (hosted) {
     hostedCatalog = result;
     useHostedAssets(result, 0);
+    try {
+      const saved = await withAssetCache('readonly', store => store.get('files'));
+      if (saved && await useLocalAssets(new Map(saved), folderSelection)) {
+        assetStatus.textContent += ' 已恢复此浏览器保存的素材。';
+        clearAssetsButton.hidden = false;
+      }
+    } catch {
+      // Browsers can block or clear site storage. The folder picker still works.
+    }
     folderButton.disabled = false;
   } else {
     catalog = result;
@@ -116,6 +130,22 @@ const loading = (hosted ? fetch('./preview/catalog.json').then(async response =>
   }
 }, problem => { error = problem; });
 
+async function withAssetCache(mode, request) {
+  assetDatabase ??= new Promise((resolve, reject) => {
+    const db = indexedDB.open('isaac-ui-preview-assets', 1);
+    db.onupgradeneeded = () => db.result.createObjectStore('preview');
+    db.onsuccess = () => resolve(db.result);
+    db.onerror = () => reject(db.error);
+  });
+  const db = await assetDatabase;
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('preview', mode);
+    const operation = request(transaction.objectStore('preview'));
+    transaction.oncomplete = () => resolve(operation.result);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
 function useHostedAssets(index, localCount) {
   catalog = index;
   const files = Object.values(index.files);
@@ -123,12 +153,22 @@ function useHostedAssets(index, localCount) {
   document.body.classList.toggle('without-game-art', loadedFiles === 0);
 
   const fontFile = index.challengeFont?.chars.A?.frame?.file;
-  onlineAssets.hidden = loadedFiles === files.length && files.some(file => file.id === fontFile && file.url);
+  onlineAssets.hidden = !localCount && loadedFiles === files.length && files.some(file => file.id === fontFile && file.url);
+  clearAssetsButton.hidden = true;
   if (localCount) {
     assetStatus.textContent = `已从本机读取 ${localCount} 个原版图像，可用 ${loadedFiles} / ${files.length} 个图像文件。`;
   } else if (loadedFiles) {
     assetStatus.textContent = `已加载 ${loadedFiles} / ${files.length} 个公开图像文件。可继续加载本机素材。`;
+  } else {
+    assetStatus.textContent = emptyAssetStatus;
   }
+  select('#home-art').replaceChildren();
+  homeReady = false;
+}
+
+function revokeLocalAssets() {
+  for (const url of managedUrls) URL.revokeObjectURL(url);
+  managedUrls.length = 0;
 }
 
 function readChallengeFont(buffer, file) {
@@ -169,9 +209,40 @@ function readChallengeFont(buffer, file) {
   return Object.keys(chars).length === 95 ? { height, chars, size } : null;
 }
 
+async function useLocalAssets(local, selection) {
+  const indexed = Object.entries(hostedCatalog.files);
+  const matched = indexed.filter(([path]) => path !== challengeAtlasPath && local.has(path.toLowerCase()));
+  const fontFile = local.get(challengeFontPath);
+  const atlasFile = local.get(challengeAtlasPath);
+  const fontId = hostedCatalog.files[challengeAtlasPath]?.id ?? Math.max(...indexed.map(([, entry]) => entry.id)) + 1;
+  const challengeFont = fontFile && atlasFile
+    ? await fontFile.arrayBuffer().then(bytes => readChallengeFont(bytes, fontId), () => null)
+    : null;
+  if (selection !== folderSelection || (!matched.length && !challengeFont)) return null;
+
+  revokeLocalAssets();
+  const saved = [];
+  const files = Object.fromEntries(indexed.map(([path, entry]) => [path, { ...entry }]));
+  for (const [path] of matched) {
+    const relative = path.toLowerCase();
+    files[path].url = URL.createObjectURL(local.get(relative));
+    managedUrls.push(files[path].url);
+    saved.push([relative, local.get(relative)]);
+  }
+  if (challengeFont) {
+    const url = URL.createObjectURL(atlasFile);
+    files[challengeAtlasPath] = { id: fontId, size: challengeFont.size, url };
+    managedUrls.push(url);
+    saved.push([challengeFontPath, fontFile], [challengeAtlasPath, atlasFile]);
+  }
+  useHostedAssets({ ...hostedCatalog, files, challengeFont: challengeFont ?? hostedCatalog.challengeFont }, managedUrls.length);
+  return saved;
+}
+
 if (hosted) {
   onlineAssets.hidden = false;
   document.body.classList.add('without-game-art');
+  folderButton.after(clearAssetsButton);
   folderButton.addEventListener('click', () => folderInput.click());
   folderInput.addEventListener('change', async () => {
     if (!folderInput.files.length) return;
@@ -179,34 +250,33 @@ if (hosted) {
     const local = new Map(Array.from(folderInput.files, file =>
       [file.webkitRelativePath.slice(file.webkitRelativePath.indexOf('/') + 1).toLowerCase(), file]));
     folderInput.value = '';
-    const indexed = Object.entries(hostedCatalog.files);
-    const matched = indexed.filter(([path]) => path !== challengeAtlasPath && local.has(path.toLowerCase()));
-    const fontFile = local.get(challengeFontPath);
-    const atlasFile = local.get(challengeAtlasPath);
-    const fontId = hostedCatalog.files[challengeAtlasPath]?.id ?? Math.max(...indexed.map(([, entry]) => entry.id)) + 1;
-    const challengeFont = fontFile && atlasFile
-      ? await fontFile.arrayBuffer().then(bytes => readChallengeFont(bytes, fontId), () => null)
-      : null;
+    const saved = await useLocalAssets(local, selection);
     if (selection !== folderSelection) return;
-    if (!matched.length && !challengeFont) {
-      assetStatus.textContent = '没找到已解包的素材。请选择包含 resources 等目录的《忏悔》游戏安装目录。';
+    if (!saved) {
+      assetStatus.textContent = '没找到素材。请选择包含 resources 目录的文件夹。';
       return;
     }
-    for (const url of managedUrls) URL.revokeObjectURL(url);
-    managedUrls.length = 0;
-    const files = Object.fromEntries(indexed.map(([path, entry]) => [path, { ...entry }]));
-    for (const [path] of matched) {
-      files[path].url = URL.createObjectURL(local.get(path.toLowerCase()));
-      managedUrls.push(files[path].url);
+    route();
+    try {
+      await withAssetCache('readwrite', store => store.put(saved, 'files'));
+      if (selection !== folderSelection) return;
+      assetStatus.textContent += ' 已保存在此浏览器，刷新可自动恢复。';
+      clearAssetsButton.hidden = false;
+    } catch {
+      if (selection === folderSelection) assetStatus.textContent += ' 浏览器未能保存，刷新后需重新选择。';
     }
-    if (challengeFont) {
-      const url = URL.createObjectURL(atlasFile);
-      files[challengeAtlasPath] = { id: fontId, size: challengeFont.size, url };
-      managedUrls.push(url);
+  });
+  clearAssetsButton.addEventListener('click', async () => {
+    const selection = ++folderSelection;
+    try {
+      await withAssetCache('readwrite', store => store.delete('files'));
+    } catch {
+      if (selection === folderSelection) assetStatus.textContent = '浏览器未能清除已保存的素材。';
+      return;
     }
-    useHostedAssets({ ...hostedCatalog, files, challengeFont: challengeFont ?? hostedCatalog.challengeFont }, managedUrls.length);
-    select('#home-art').replaceChildren();
-    homeReady = false;
+    if (selection !== folderSelection) return;
+    revokeLocalAssets();
+    useHostedAssets(hostedCatalog, 0);
     route();
   });
 }
