@@ -17,12 +17,13 @@ try {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.fonts.check('16px "Fusion Pixel"', '以撒')));
   const github = 'https://github.com/HERNEBALCK/isaac-ui';
+  const sourceArchive = github + '/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip';
   assert.deepEqual(await page.getByRole('link', { name: 'GitHub', exact: true }).evaluateAll(links => links.map(link => link.href)),
     [github, github]);
+  assert.equal(await page.getByRole('link', { name: '下载 UI 源码包', exact: true }).getAttribute('href'), sourceArchive);
   await page.locator('.actions a[href="#install"]').click();
   assert.match(await page.locator('#install-view').innerText(), /ISAAC_GAME_DIR/);
-  assert.equal(await page.getByRole('link', { name: '下载源码包' }).getAttribute('href'),
-    github + '/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip');
+  assert.equal(await page.getByRole('link', { name: '下载 UI 源码包', exact: true }).getAttribute('href'), sourceArchive);
   await page.locator('#install-view a[href="#collectibles"]').click();
   await page.locator('.tile').first().waitFor();
   assert.equal(await page.locator('#category-nav a').count(), 22);

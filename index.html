@@ -33,7 +33,9 @@
       <p>《以撒的结合：忏悔》原版素材组件库</p>
       <div class="actions">
         <a class="action primary" href="#collectibles">Get Started <span aria-hidden="true">→</span></a>
-        <a class="action" href="#install">Install</a>
+        <a class="action" href="https://github.com/HERNEBALCK/isaac-ui/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip">下载 UI 源码包</a>
+        <a class="action" data-asset-pack download="isaac-ui-preview-assets.zip" hidden>下载素材包</a>
+        <a class="action" href="#install">安装与素材</a>
         <a class="action" href="https://github.com/HERNEBALCK/isaac-ui">GitHub</a>
       </div>
     </section>
@@ -69,7 +71,11 @@
 
     <article id="install-view" class="doc" hidden>
       <h1 tabindex="-1">Install</h1>
-      <p><a class="action primary" href="https://github.com/HERNEBALCK/isaac-ui/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip">下载源码包</a></p>
+      <div class="actions install-actions">
+        <a class="action primary" href="https://github.com/HERNEBALCK/isaac-ui/releases/download/v0.1.0/isaac-ui-0.1.0-source.zip">下载 UI 源码包</a>
+        <a class="action" data-asset-pack download="isaac-ui-preview-assets.zip" hidden>下载素材包</a>
+      </div>
+      <p>素材包解压后，在公开预览页点击「加载本机素材」，选择解压出的文件夹。要运行或修改组件库，请使用 UI 源码包。</p>
       <p>需要 Node.js、Python，以及本机已解包的《以撒的结合：忏悔》资源。请在组件库目录运行。</p>
       <pre><code>python -m pip install -r scripts/requirements.txt
 $env:ISAAC_GAME_DIR = 'D:\Steam\steamapps\common\The Binding of Isaac Rebirth'

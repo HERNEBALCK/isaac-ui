@@ -5,6 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const assetPackFile = fileURLToPath(new URL('../../.local-testing/isaac-ui-preview-assets.zip', import.meta.url));
+const assetPackUrl = '/isaac-ui-preview-assets.zip';
 const port = Number(process.env.PORT || 4173);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -32,6 +34,7 @@ try {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr.trim());
   catalog = JSON.parse(result.stdout);
+  if (fs.statSync(assetPackFile, { throwIfNoEntry: false })?.isFile()) catalog.assetPackUrl = assetPackUrl;
   for (const [relative, info] of Object.entries(catalog.files)) {
     files.set(String(info.id), { relative, gameRoot });
     info.url = '/game/' + info.id + '.png';
@@ -43,10 +46,10 @@ try {
 const body = JSON.stringify(catalog);
 
 function serveFile(req, res, target, options = {}) {
-  const { gameRoot } = options;
+  const { gameRoot, baseRoot = gameRoot || root } = options;
   fs.realpath(target, (error, real) => {
     if (error) return res.writeHead(404).end('Not found');
-    const relative = path.relative(gameRoot || root, real);
+    const relative = path.relative(baseRoot, real);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
       return res.writeHead(403).end('Forbidden');
     }
@@ -76,6 +79,9 @@ http.createServer((req, res) => {
       'Content-Type': types['.json'], 'Cache-Control': 'no-store',
     });
     return res.end(req.method === 'HEAD' ? undefined : body);
+  }
+  if (pathname === assetPackUrl && catalog.assetPackUrl) {
+    return serveFile(req, res, assetPackFile, { baseRoot: path.dirname(assetPackFile) });
   }
   const match = pathname.match(/^\/game\/(\d+)\.png$/);
   if (match && files.has(match[1])) {

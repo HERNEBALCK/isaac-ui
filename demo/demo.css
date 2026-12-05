@@ -192,6 +192,7 @@ pre {
 .tile-id { display: block; color: #70584c; margin-top: 4px; font-size: 12px; }
 .doc { width: min(100%, 780px); margin: auto; padding: 40px 24px 56px; }
 .doc > * + * { margin-top: 17px; }
+.doc .install-actions { justify-content: start; }
 .footer {
   border-top: 1px solid var(--rule);
   padding: 20px 24px;

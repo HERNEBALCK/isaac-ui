@@ -107,6 +107,12 @@ const loading = (hosted ? fetch('./preview/catalog.json').then(async response =>
     folderButton.disabled = false;
   } else {
     catalog = result;
+    if (result.assetPackUrl) {
+      for (const link of document.querySelectorAll('[data-asset-pack]')) {
+        link.href = result.assetPackUrl;
+        link.hidden = false;
+      }
+    }
   }
 }, problem => { error = problem; });
 
